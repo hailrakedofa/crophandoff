@@ -1,0 +1,3479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KrylUYGBMqSZHmbs0XDxzRM5bKMnRjKE5LG6czGVDWI='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CropHandoff — Production workspace</title>
+<style>:root {
+  color-scheme: dark;
+  --base: #17191b;
+  --panel: #202326;
+  --raised: #292d30;
+  --canvas: #101214;
+  --divider: #3e454a;
+  --control: #626e77;
+  --text: #f1f3f4;
+  --muted: #b8c0c6;
+  --faint: #a1aeb8;
+  --accent: #ffbd67;
+  --accent-text: #241a0b;
+  --warn: #ffd08a;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  background: var(--base);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  background: var(--raised);
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  min-height: 38px;
+  min-width: 38px;
+  padding: 8px 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+button:hover:not(:disabled) {
+  background: #394047;
+  border-color: #9aa6af;
+}
+button:disabled {
+  cursor: not-allowed;
+  color: #9ca3a8;
+  background: #232629;
+  border-color: #444a4f;
+}
+button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+button.primary:hover:not(:disabled) {
+  background: #ffd094;
+}
+button.primary:disabled {
+  background: #46433e;
+  color: #b9b1a3;
+  border-color: #555148;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #ffdaac;
+  outline-offset: 3px;
+}
+input:not([type="range"]),
+select {
+  background: #151719;
+  color: var(--text);
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  min-height: 38px;
+  padding: 8px 10px;
+  width: 100%;
+  min-width: 0;
+}
+input[type="range"] {
+  min-height: 28px;
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+input[type="color"] {
+  padding: 4px;
+}
+input[type="checkbox"] {
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  justify-self: start;
+  accent-color: var(--accent);
+}
+a {
+  color: var(--accent);
+}
+small,
+.muted {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 400;
+}
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -100px;
+  z-index: 100;
+  padding: 10px;
+  background: var(--raised);
+}
+.skip:focus {
+  top: 12px;
+}
+#desk {
+  max-width: 1740px;
+  margin: 0 auto;
+  min-width: 0;
+}
+.appbar {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  padding: 12px 20px;
+  min-height: 64px;
+  border-bottom: 1px solid var(--divider);
+}
+.brand {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  min-width: 0;
+}
+.brand svg {
+  color: var(--accent);
+  flex: none;
+}
+.app-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 14ch;
+  flex: 1;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.app-caption #saved {
+  font-size: 12px;
+  color: var(--faint);
+}
+.app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.source-pane {
+  display: grid;
+  grid-template-columns: 174px minmax(0, 1fr);
+  gap: 18px;
+  padding: 11px 20px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--divider);
+}
+.source-label h2,
+.inspector h2,
+.inspector h3 {
+  font-size: 15px;
+  font-weight: 650;
+}
+.source-label h2 {
+  margin: 0 0 7px;
+}
+.add {
+  display: block;
+  text-align: left;
+  width: 100%;
+  min-height: 62px;
+  border-style: dashed;
+  border-color: var(--control);
+  background: transparent;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.add b {
+  display: inline;
+  margin-right: 4px;
+  font-size: 19px;
+  font-weight: 400;
+  vertical-align: -1px;
+  color: var(--accent);
+}
+.add span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  margin-top: 3px;
+  font-weight: 400;
+}
+.source-collection {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.filmbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+  min-width: 0;
+  gap: 8px;
+}
+.filmnav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.filmnav button {
+  height: 31px;
+  min-height: 31px;
+  min-width: 32px;
+  padding: 0;
+  font-size: 20px;
+  font-weight: 400;
+}
+#sourcePosition {
+  min-width: 5ch;
+  text-align: center;
+}
+.sources {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding: 4px;
+  scrollbar-width: thin;
+  min-height: 70px;
+  min-width: 0;
+}
+.source {
+  flex: 0 0 210px;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 6px;
+  font-size: 13px;
+}
+.source img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  background: var(--canvas);
+  border-radius: 2px;
+}
+.source span,
+.card span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.source small {
+  display: block;
+  font-size: 12px;
+  margin-top: 2px;
+}
+.source .source-state {
+  font-size: 12px;
+  color: var(--accent);
+}
+.source[aria-pressed="true"] {
+  border: 1px solid var(--accent);
+  background: #2c2c29;
+  box-shadow: inset 3px 0 var(--accent);
+}
+.source[aria-pressed="true"]:hover {
+  border-color: var(--accent);
+  background: #37352f;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  min-width: 0;
+  border-bottom: 1px solid var(--divider);
+}
+#editor {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+}
+.editor-toolbar {
+  padding: 11px 15px;
+  border-bottom: 1px solid var(--divider);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  background: var(--panel);
+}
+.editor-info {
+  flex: 1 1 190px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 2px;
+}
+.editor-info h2 {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.editor-info span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.view-tools {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  flex-wrap: wrap;
+}
+.view-tools button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  min-height: 34px;
+  font-size: 13px;
+  padding: 8px 10px;
+}
+.view-tools button + button {
+  border-left: 1px solid var(--control);
+}
+.view-tools button[aria-pressed="true"] {
+  background: #394047;
+  color: var(--text);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.quiet,
+.text-action {
+  background: transparent;
+  color: var(--muted);
+  border-color: transparent;
+  font-size: 13px;
+  min-height: 32px;
+  padding: 6px 7px;
+}
+.quiet:hover:not(:disabled),
+.text-action:hover:not(:disabled) {
+  border-color: var(--control);
+  background: var(--raised);
+  color: var(--text);
+}
+.workarea {
+  flex: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+}
+.stage {
+  min-height: clamp(270px, 39vw, 510px);
+  padding: 22px 22px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #101214;
+}
+#imBox,
+#frameBox {
+  position: relative;
+  display: grid;
+  place-items: center;
+  line-height: 0;
+  max-width: 100%;
+  min-width: 0;
+}
+#imBox {
+  cursor: crosshair;
+}
+#stageImage,
+#frameCanvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  width: auto;
+  max-height: clamp(250px, 35.5vw, 464px);
+  object-fit: contain;
+}
+#stageImage,
+#frameCanvas {
+  box-shadow: 0 0 0 1px #677179;
+}
+.mask {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#cropRect {
+  position: absolute;
+  border: 1.5px solid #fff;
+  box-shadow:
+    0 0 0 999px #0007,
+    inset 0 0 0 1px #0008;
+  pointer-events: none;
+}
+#pin {
+  position: absolute;
+  width: 21px;
+  height: 21px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #16191b;
+  z-index: 2;
+  pointer-events: none;
+}
+#pin:after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  background: #ffe1b2;
+  border-radius: 50%;
+}
+#empty {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  text-align: center;
+  color: var(--muted);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#empty p {
+  font-size: 17px;
+  color: var(--text);
+}
+#empty small {
+  font-size: 14px;
+}
+.workarea figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 15px;
+  border-top: 1px solid var(--divider);
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  background: var(--panel);
+}
+#frameStatus {
+  font-weight: 600;
+  color: var(--accent);
+}
+.inspector {
+  min-width: 0;
+  background: var(--panel);
+  border-left: 1px solid var(--divider);
+  overflow-wrap: anywhere;
+}
+.inspector-head {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 15px 13px 0;
+}
+.inspector-head div {
+  min-width: 0;
+}
+.inspector-head p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.inspector-head h2 {
+  font-size: 18px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.inspector-head button {
+  flex: none;
+}
+.text-action {
+  color: var(--accent);
+  margin: 3px 13px 10px;
+  padding-left: 0;
+}
+.inspector-section {
+  padding: 12px 13px;
+  border-top: 1px solid var(--divider);
+  min-width: 0;
+}
+.inspector-section h3 {
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+.inspector-section p {
+  margin-bottom: 8px;
+}
+#proofs {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+.card {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 7px;
+  border-radius: 0;
+  line-height: 1.35;
+  font-size: 13px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  border-left: 3px solid transparent;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.card:last-child {
+  border-bottom-color: transparent;
+}
+.card[aria-pressed="true"] {
+  background: #333333;
+  border-left-color: var(--accent);
+}
+.card[aria-pressed="true"]:hover {
+  background: #37352f;
+}
+.card canvas {
+  width: 100%;
+  height: 63px;
+  display: block;
+  object-fit: contain;
+  background: var(--canvas);
+  border-radius: 2px;
+}
+.card small {
+  display: block;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.card .warn,
+.warn {
+  color: var(--warn);
+}
+.scope-label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 8px 0 5px;
+}
+.controls .sliders {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  margin: 10px 0;
+}
+.sliders label {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 4ch;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.sliders output {
+  text-align: right;
+}
+#hint {
+  display: block;
+  min-height: 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#reset {
+  padding-left: 0;
+  margin-top: 3px;
+  color: var(--accent);
+}
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+dialog {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--control);
+  border-radius: 6px;
+  width: min(710px, 94vw);
+  max-width: 94vw;
+  min-width: 0;
+  max-height: 88vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #000a;
+}
+dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: var(--raised);
+  border-bottom: 1px solid var(--divider);
+  padding: 12px 17px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+dialog h2 {
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 650;
+  min-width: 0;
+}
+dialog h3 {
+  font-size: 15px;
+  margin: 15px 0 8px;
+}
+dialog #body {
+  padding: 15px 17px;
+  min-width: 0;
+  max-width: 100%;
+}
+dialog p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+dialog label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 5px 0;
+}
+dialog button {
+  margin: 4px 5px 4px 0;
+  min-width: 0;
+  text-align: left;
+}
+dialog .fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+dialog .group,
+.review-source {
+  border-top: 1px solid var(--divider);
+  padding: 12px 0;
+}
+dialog .opt {
+  display: block;
+  width: 100%;
+}
+dialog .opt small {
+  display: block;
+  line-height: 1.4;
+  padding-top: 4px;
+}
+.review-source strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+.review-source ul {
+  padding-left: 20px;
+  color: var(--warn);
+  font-size: 13px;
+  margin: 8px 0;
+}
+.review-source label input {
+  width: 100%;
+}
+.review-source .quiet {
+  text-decoration: underline;
+}
+.error {
+  color: #ffb5a8 !important;
+}
+.progress {
+  display: block;
+  width: 100%;
+  height: 12px;
+  accent-color: var(--accent);
+  margin-bottom: 14px;
+}
+.storage-notice,
+.dialog-storage-warning {
+  color: #ffe5c7 !important;
+  background: #443119 !important;
+  border: 1px solid #e5ad6c;
+  padding: 13px 16px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+.storage-notice {
+  margin: 12px 20px;
+  max-width: 1700px;
+}
+.storage-notice p {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.storage-notice button {
+  margin: 3px 7px 3px 0;
+}
+dialog .dialog-storage-warning {
+  position: sticky;
+  top: 53px;
+  z-index: 1;
+}
+#status {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 3;
+  background: #333a40;
+  color: var(--text);
+  border: 1px solid #a6b2bb;
+  padding: 12px 15px;
+  border-radius: 4px;
+  max-width: min(430px, calc(100vw - 28px));
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#status:empty {
+  display: none;
+}
+@media (max-width: 1040px) {
+  main {
+    grid-template-columns: minmax(0, 1fr) 310px;
+  }
+  .appbar {
+    gap: 10px;
+  }
+  .app-caption {
+    min-width: 0;
+  }
+  .app-actions button {
+    font-size: 13px;
+  }
+  .stage {
+    padding: 16px;
+  }
+  .source-pane {
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+@media (max-width: 850px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inspector {
+    border-left: 0;
+    border-top: 1px solid var(--divider);
+  }
+  .inspector-section {
+    padding: 12px 15px;
+  }
+  #proofs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .card:last-child {
+    border-bottom-color: var(--divider);
+  }
+  .stage {
+    min-height: clamp(220px, 54vw, 440px);
+  }
+  #stageImage,
+  #frameCanvas {
+    max-height: clamp(190px, 49vw, 408px);
+  }
+  .inspector .controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 14px;
+  }
+  .controls h3,
+  .controls #targetSpec,
+  .controls #hint {
+    grid-column: 1/-1;
+  }
+  .controls .scope-label {
+    grid-column: 1;
+    margin: 0;
+    align-self: center;
+  }
+  .controls #scope {
+    grid-column: 2;
+  }
+  .controls .sliders {
+    grid-column: 1/-1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .controls #reset {
+    justify-self: start;
+  }
+}
+@media (max-width: 580px) {
+  .appbar {
+    padding: 12px;
+    gap: 9px;
+  }
+  .brand {
+    font-size: 19px;
+    flex: 1 1 180px;
+  }
+  .app-caption {
+    flex: 1 1 180px;
+    order: 2;
+  }
+  .app-actions {
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #export {
+    grid-column: 1/-1;
+  }
+  .app-actions button,
+  .view-tools button,
+  .filmnav button,
+  .quiet,
+  .text-action {
+    min-height: 44px;
+  }
+  .source-pane {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .source-label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+  .source-label h2 {
+    margin: 0;
+  }
+  .add {
+    min-height: 44px;
+  }
+  .add b {
+    font-size: 17px;
+  }
+  .sources {
+    min-height: 66px;
+    margin: 0 -3px;
+  }
+  .source {
+    flex-basis: 182px;
+    grid-template-columns: 47px minmax(0, 1fr);
+    gap: 7px;
+  }
+  .source img {
+    width: 47px;
+    height: 47px;
+  }
+  .filmnav button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .editor-toolbar {
+    padding: 10px 12px;
+  }
+  .editor-info {
+    flex-basis: 100%;
+  }
+  .view-tools {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+  .view-tools button {
+    flex: 1;
+  }
+  .stage {
+    min-height: clamp(190px, 55vw, 320px);
+    padding: 14px;
+  }
+  #stageImage,
+  #frameCanvas {
+    max-height: clamp(160px, 47vw, 292px);
+  }
+  .workarea figcaption {
+    padding: 9px 12px;
+  }
+  .inspector-head {
+    padding: 12px 12px 0;
+  }
+  .inspector-section {
+    padding: 12px;
+  }
+  #proofs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card {
+    grid-template-columns: 86px minmax(0, 1fr);
+    min-height: 80px;
+  }
+  .inspector .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .controls .scope-label,
+  .controls #scope,
+  .controls .sliders {
+    grid-column: 1;
+  }
+  .controls .sliders {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  footer {
+    padding: 12px;
+  }
+  dialog #body,
+  dialog header {
+    padding: 12px;
+  }
+  dialog .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  dialog button {
+    min-height: 44px;
+  }
+  .storage-notice {
+    margin: 8px 12px;
+  }
+}
+@media (max-width: 340px) {
+  .brand {
+    font-size: 17px;
+  }
+  .source-label {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .view-tools {
+    flex-basis: 100%;
+  }
+  .app-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .source {
+    flex-basis: 162px;
+  }
+  .editor-toolbar #remove {
+    margin-left: auto;
+  }
+  dialog .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+.review-heading {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.review-heading img {
+  width: 52px;
+  height: 45px;
+  object-fit: contain;
+  background: var(--canvas);
+}
+.review-contact {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.review-contact figure {
+  min-width: 0;
+  background: transparent;
+}
+.review-contact canvas {
+  width: 100%;
+  height: 70px;
+  object-fit: contain;
+  background: var(--canvas);
+  display: block;
+}
+.review-contact figcaption {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  margin-top: 4px;
+}
+.review-contact figcaption.warn {
+  color: var(--warn);
+}
+/* Artwork stays adjacent to focal adjustment on small screens; on desktop the
+   output inspector and focal controls share a continuous right-hand rail. */
+main {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+#editor {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+.inspector {
+  grid-column: 2;
+  grid-row: 1;
+}
+main > .controls {
+  grid-column: 2;
+  grid-row: 2;
+  background: var(--panel);
+  border-left: 1px solid var(--divider);
+  align-content: start;
+}
+.mobile-placement {
+  display: none;
+}
+.source .source-state {
+  color: var(--muted);
+}
+.dialog-storage-warning {
+  top: 72px !important;
+}
+@media (min-width: 851px) {
+  .source-pane {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .source img {
+    width: 50px;
+    height: 50px;
+  }
+  .source {
+    grid-template-columns: 50px minmax(0, 1fr);
+    padding: 5px;
+  }
+  .inspector-head {
+    padding-top: 10px;
+  }
+  .text-action {
+    margin-top: 0;
+    margin-bottom: 4px;
+  }
+  .inspector-section {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+  .card {
+    padding: 5px 7px;
+    grid-template-columns: 78px minmax(0, 1fr);
+  }
+  .card canvas {
+    height: 52px;
+  }
+  .card small {
+    margin-top: 2px;
+  }
+  .controls .sliders {
+    gap: 3px;
+    margin: 6px 0;
+  }
+  .controls .scope-label {
+    margin: 4px 0;
+  }
+  .stage {
+    min-height: clamp(270px, 38vw, 490px);
+  }
+  #stageImage,
+  #frameCanvas {
+    max-height: clamp(250px, 34vw, 439px);
+  }
+}
+@media (max-width: 850px) {
+  main {
+    grid-template-rows: auto auto auto;
+  }
+  #editor {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  main > .controls {
+    grid-column: 1;
+    grid-row: 2;
+    border-left: 0;
+    border-top: 1px solid var(--divider);
+  }
+  .inspector {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .mobile-placement {
+    display: grid;
+    gap: 5px;
+    margin: 7px 0;
+  }
+  .mobile-placement label {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .mobile-placement select,
+  .controls #scope {
+    min-height: 44px;
+  }
+  .controls .sliders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 580px) {
+  .app-actions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  #export {
+    grid-column: auto;
+  }
+  .source-pane {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .source-label {
+    gap: 7px;
+  }
+  main > .controls {
+    padding: 12px;
+  }
+  .controls .sliders {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .controls input[type="range"] {
+    min-height: 32px;
+  }
+}
+@media (max-width: 340px) {
+  .app-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #export {
+    grid-column: 1/-1;
+  }
+}
+.sources {
+  padding: 6px;
+}
+main > .controls,
+main > .controls > *,
+#activeTarget,
+#targetSpec {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.source-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+</style>
+
+
+
+
+
+
+
+</head>
+<body>
+<section id="storageNotice" class="storage-notice" aria-label="Local storage status" hidden>
+  <p id="storageMessage" role="alert"></p>
+  <div id="storageActions"></div>
+</section>
+<a class="skip" href="#editor">Skip to editor</a>
+<div id="desk" inert>
+<header class="appbar">
+  <h1 class="brand"><svg aria-hidden="true" focusable="false" width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M4 2v17h20M2 7h17v17M4 19l15-12M12 19l7-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"/></svg>CropHandoff</h1>
+  <div class="app-caption"><span id="counts"></span><small id="saved" role="status">Opening desk…</small></div>
+  <div class="app-actions">
+    <button id="deskMenu">Workspace</button>
+    <button id="reviewDesk">Review desk</button>
+    <button id="export" class="primary">Export ZIP</button>
+  </div>
+</header>
+<section class="source-pane" aria-labelledby="sourceHeading">
+  <div class="source-label">
+    <h2 id="sourceHeading">Sources</h2>
+    <button id="add" class="add"><b aria-hidden="true">＋</b> Add photos<span>JPG, PNG, WebP · or drop here</span></button>
+    <input hidden type="file" multiple id="files" accept="image/jpeg,image/png,image/webp">
+  </div>
+  <div class="source-collection">
+    <div class="filmbar"><span id="sourceActivity" role="status">Photo tray</span><div class="filmnav"><button id="prevPhoto" aria-label="Previous photo">‹</button><span id="sourcePosition" aria-live="polite" aria-atomic="true"></span><button id="nextPhoto" aria-label="Next photo">›</button></div></div>
+    <div id="sources" class="sources"></div>
+  </div>
+</section>
+<main>
+  <section id="editor" tabindex="-1" aria-labelledby="photoTitle">
+    <div class="editor-toolbar">
+      <div class="editor-info"><h2 id="photoTitle">Opening desk…</h2><span id="photoInfo"></span></div>
+      <div class="view-tools" role="group" aria-label="Image display">
+        <button id="sourceView" aria-pressed="true" aria-controls="stage">Source + crop</button>
+        <button id="outputView" aria-pressed="false" aria-controls="stage">Framed output</button>
+      </div>
+      <button id="remove" class="quiet">Remove photo</button>
+    </div>
+    <figure class="workarea">
+      <div class="stage" id="stage">
+        <div id="imBox" hidden>
+          <img id="stageImage" alt="Selected source photograph">
+          <div class="mask" aria-hidden="true"><div id="cropRect"></div></div>
+          <b id="pin" aria-hidden="true"></b>
+        </div>
+        <div id="frameBox" hidden><canvas id="frameCanvas" role="img" aria-label="Selected output preview"></canvas></div>
+        <div id="empty"><svg width="42" height="42" viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect x="5" y="8" width="32" height="26" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 28l11-10 7 7 4-4 5 5" stroke="currentColor" stroke-width="1.5"/><circle cx="28" cy="15" r="3" stroke="currentColor" stroke-width="1.5"/></svg><p>Add photos to start a delivery.</p><small>Drop a still image anywhere in the workspace.</small></div>
+      </div>
+      <figcaption><span id="canvasHelp">Click the subject to position the crop; X/Y controls are available in the inspector.</span><strong id="frameStatus"></strong></figcaption>
+    </figure>
+  </section>
+    <div class="inspector-section controls">
+      <h3 id="activeTarget">Focal point</h3><p id="targetSpec" class="muted"></p>
+      <div class="mobile-placement"><label for="placementSelect">Output placement</label><select id="placementSelect"></select></div>
+      <label class="scope-label" for="scope">Apply focal position to</label>
+      <select id="scope"><option value="all">All outputs for this photo</option><option value="one">Selected output only</option></select>
+      <div class="sliders"><label for="fx">X <input type="range" id="fx" aria-label="Horizontal focal position" min="0" max="100" step="1"><output id="ox" for="fx"></output></label><label for="fy">Y <input type="range" id="fy" aria-label="Vertical focal position" min="0" max="100" step="1"><output id="oy" for="fy"></output></label></div>
+      <small id="hint"></small><button id="reset" class="quiet">Reset focal point</button>
+    </div>
+  <aside class="inspector" aria-labelledby="kitSummary">
+    <header class="inspector-head"><div><p>Production kit</p><h2 id="kitSummary"></h2></div><button id="editKit" class="quiet">Edit kit</button></header>
+    <button id="switchKit" class="text-action">Choose a different kit <span aria-hidden="true">›</span></button>
+    <div class="inspector-section"><h3>Output proofs</h3><p class="muted">Select a placement to inspect its crop.</p><div id="proofs"></div></div>
+
+  </aside>
+</main>
+<footer><span>CropHandoff 1.1.1 · Originals never modified</span><span>Local processing · No uploads</span></footer>
+</div>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <header><h2 id="dialogTitle"></h2><button id="closeDialog" type="button" aria-label="Close dialog">×</button></header>
+  <div id="body"></div>
+</dialog>
+<input type="file" accept=".json,application/json" id="restoreInput" hidden>
+<p id="status" role="status" aria-live="polite"></p>
+<script>/* Pure pipeline. Shared by previews, exports and node tests. */
+(function (scope) {
+  "use strict";
+  const LIMIT = {
+    items: 24,
+    kits: 12,
+    targets: 8,
+    dim: 4096,
+    targetArea: 8388608,
+    sourceArea: 30000000,
+    batchArea: 96000000,
+    bytes: 48 * 1024 * 1024,
+    output: 64 * 1024 * 1024,
+  };
+  const formats = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp" },
+    ext = { jpeg: "jpg", png: "png", webp: "webp" };
+  function boundedInt(n, lo, hi, name) {
+    if (!Number.isInteger(n) || n < lo || n > hi)
+      throw Error(name + " must be between " + lo + " and " + hi);
+    return n;
+  }
+  function name(s) {
+    if (typeof s !== "string" || !s.trim() || s.trim().length > 72)
+      throw Error("Names must be 1–72 characters.");
+    return s.trim();
+  }
+  function id() {
+    return (
+      "c" +
+      (crypto.randomUUID
+        ? crypto.randomUUID()
+        : Date.now().toString(36) + Math.random().toString(36).slice(2))
+    );
+  }
+  function validId(s) {
+    return (
+      typeof s === "string" &&
+      /^[a-zA-Z][a-zA-Z\d-]{0,60}$/.test(s) &&
+      !["constructor", "__proto__", "prototype"].includes(s)
+    );
+  }
+  function target(v) {
+    if (!v || !validId(v.id)) throw Error("Invalid output ID.");
+    let w = boundedInt(v.w, 16, LIMIT.dim, "Width"),
+      h = boundedInt(v.h, 16, LIMIT.dim, "Height");
+    if (w * h > LIMIT.targetArea)
+      throw Error("Output must be at most 8 megapixels.");
+    if (
+      !Object.hasOwn(formats, v.format) ||
+      !["cover", "contain"].includes(v.fit) ||
+      !/^#[0-9a-f]{6}$/i.test(v.bg) ||
+      typeof v.noUpscale !== "boolean"
+    )
+      throw Error("Invalid output settings.");
+    return {
+      id: v.id,
+      name: name(v.name),
+      w,
+      h,
+      format: v.format,
+      fit: v.fit,
+      bg: v.bg,
+      quality: boundedInt(v.quality, 10, 100, "Quality"),
+      noUpscale: v.noUpscale,
+    };
+  }
+  function kit(v) {
+    if (
+      !v ||
+      !Array.isArray(v.targets) ||
+      v.targets.length < 1 ||
+      v.targets.length > LIMIT.targets
+    )
+      throw Error("A kit needs 1–8 outputs.");
+    let targets = v.targets.map(target);
+    if (new Set(targets.map((t) => t.id)).size !== targets.length)
+      throw Error("Duplicate output ID.");
+    return { name: name(v.name), targets };
+  }
+  function make(id, n, w, h, fit = "cover", format = "jpeg") {
+    return target({
+      id,
+      name: n,
+      w,
+      h,
+      fit,
+      format,
+      quality: 88,
+      bg: "#eeeae1",
+      noUpscale: false,
+    });
+  }
+  const presets = [
+    {
+      name: "Editorial desk",
+      targets: [
+        make("lead", "Article lead", 1280, 720),
+        make("square", "Feed square", 900, 900),
+        make("portrait", "Portrait card", 720, 1080),
+      ],
+    },
+    {
+      name: "Shop launch",
+      targets: [
+        make("hero", "Store banner", 1440, 600),
+        make("tile", "Catalog tile", 1000, 1000, "contain"),
+        make("detail", "Listing detail", 800, 1000),
+      ],
+    },
+    {
+      name: "Newsletter",
+      targets: [
+        make("mast", "Masthead", 1200, 480),
+        make("story", "Story thumbnail", 480, 360),
+        make("promo", "Sidebar", 400, 600),
+      ],
+    },
+  ];
+  function point(v) {
+    if (
+      !Array.isArray(v) ||
+      v.length !== 2 ||
+      !v.every((n) => typeof n === "number" && isFinite(n) && n >= 0 && n <= 1)
+    )
+      throw Error("Invalid focal point.");
+    return v.slice();
+  }
+  function geometry(sw, sh, t, p) {
+    if (!Number.isInteger(sw) || !Number.isInteger(sh) || sw < 1 || sh < 1)
+      throw Error("Invalid source.");
+    const [fx, fy] = point(p);
+    const cover = t.fit === "cover";
+    const scale = cover
+      ? Math.max(t.w / sw, t.h / sh)
+      : Math.min(t.w / sw, t.h / sh);
+    const cw = cover ? Math.min(sw, t.w / scale) : sw,
+      ch = cover ? Math.min(sh, t.h / scale) : sh,
+      dx = cover ? 0 : (t.w - sw * scale) / 2,
+      dy = cover ? 0 : (t.h - sh * scale) / 2;
+    return {
+      sx: Math.max(0, Math.min(sw - cw, fx * sw - cw / 2)),
+      sy: Math.max(0, Math.min(sh - ch, fy * sh - ch / 2)),
+      sw: cw,
+      sh: ch,
+      dx,
+      dy,
+      dw: cover ? t.w : sw * scale,
+      dh: cover ? t.h : sh * scale,
+      blocked: t.noUpscale && scale > 1 + 1e-9,
+      upscale: scale > 1 + 1e-9,
+      visible: (cw * ch) / (sw * sh),
+    };
+  }
+  function filename(s) {
+    let b = s
+      .replace(/\.(?:jpe?g|png|webp)$/i, "")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^A-Za-z0-9_-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 55)
+      .toLowerCase();
+    return b || "asset";
+  }
+  function outputPath(i, s, j, t) {
+    return (
+      (i + 1).toString().padStart(2, "0") +
+      "-" +
+      filename(s) +
+      "/" +
+      (j + 1).toString().padStart(2, "0") +
+      "-" +
+      filename(t.name) +
+      "." +
+      ext[t.format]
+    );
+  }
+  function escape(s) {
+    return String(s).replace(
+      /[&<>"']/g,
+      (m) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[m],
+    );
+  }
+  const api = {
+    LIMIT,
+    formats,
+    ext,
+    boundedInt,
+    name,
+    id,
+    validId,
+    target,
+    kit,
+    make,
+    presets,
+    point,
+    geometry,
+    filename,
+    outputPath,
+    escape,
+  };
+  if (typeof module !== "undefined") module.exports = api;
+  scope.CropModel = api;
+})(globalThis);
+
+/* Portable ZIP32 store writer (no compression, no external libraries). */
+(function (root) {
+  "use strict";
+  const E = new TextEncoder(),
+    table = Uint32Array.from({ length: 256 }, (_, i) => {
+      for (let j = 0; j < 8; j++) i = (i >>> 1) ^ (i & 1 ? 0xedb88320 : 0);
+      return i >>> 0;
+    });
+  function crc(bytes) {
+    let c = 0xffffffff;
+    for (const v of bytes) c = (c >>> 8) ^ table[(c ^ v) & 255];
+    return (c ^ 0xffffffff) >>> 0;
+  }
+  function buf(n) {
+    let a = new Uint8Array(n),
+      p = 0,
+      d = new DataView(a.buffer);
+    return {
+      u16(v) {
+        d.setUint16(p, v, true);
+        p += 2;
+      },
+      u32(v) {
+        d.setUint32(p, v, true);
+        p += 4;
+      },
+      end: a,
+    };
+  }
+  async function pack(entries) {
+    if (!entries.length || entries.length > 1000)
+      throw Error("Invalid archive entry count.");
+    let pos = 0,
+      cs = 0,
+      local = [],
+      dir = [],
+      seen = new Set();
+    for (const [path, blob] of entries) {
+      if (
+        typeof path !== "string" ||
+        !path ||
+        path.length > 220 ||
+        path.split("/").some((s) => !s || s === "." || s === "..") ||
+        /[\\:\x00-\x1f]/.test(path) ||
+        seen.has(path)
+      )
+        throw Error("Invalid or conflicting archive path.");
+      seen.add(path);
+      const n = E.encode(path),
+        a =
+          blob instanceof Uint8Array
+            ? blob
+            : new Uint8Array(await blob.arrayBuffer()),
+        c = crc(a);
+      if (pos + a.length > 70 * 1024 * 1024)
+        throw Error("Archive is too large. Try fewer sources.");
+      const lh = buf(30);
+      lh.u32(0x04034b50);
+      lh.u16(20);
+      lh.u16(2048);
+      lh.u16(0);
+      lh.u16(0);
+      lh.u16(33);
+      lh.u32(c);
+      lh.u32(a.length);
+      lh.u32(a.length);
+      lh.u16(n.length);
+      lh.u16(0);
+      const ch = buf(46);
+      ch.u32(0x02014b50);
+      ch.u16(20);
+      ch.u16(20);
+      ch.u16(2048);
+      ch.u16(0);
+      ch.u16(0);
+      ch.u16(33);
+      ch.u32(c);
+      ch.u32(a.length);
+      ch.u32(a.length);
+      ch.u16(n.length);
+      ch.u16(0);
+      ch.u16(0);
+      ch.u16(0);
+      ch.u16(0);
+      ch.u32(0);
+      ch.u32(pos);
+      cs += 46 + n.length;
+      dir.push(ch.end, n);
+      local.push(lh.end, n, a);
+      pos += 30 + n.length + a.length;
+    }
+    const e = buf(22);
+    e.u32(0x06054b50);
+    e.u16(0);
+    e.u16(0);
+    e.u16(entries.length);
+    e.u16(entries.length);
+    e.u32(cs);
+    e.u32(pos);
+    e.u16(0);
+    return new Blob([...local, ...dir, e.end], { type: "application/zip" });
+  }
+  const api = { crc, pack };
+  if (typeof module !== "undefined") module.exports = api;
+  root.CropZip = api;
+})(globalThis);
+
+/* Each successful snapshot is committed atomically. Compare the loaded version
+ * inside the very same read-write transaction before allowing any replacement.
+ * A legacy snapshot is distinct from an absent key. */
+(function (root) {
+  "use strict";
+  const REV = "__cropStorageRevision";
+  const absent = { present: false, revision: null };
+  function tag(cursor) {
+    if (!cursor) return { ...absent };
+    const value = cursor.value;
+    const revision = value?.[REV];
+    if (
+      revision !== undefined &&
+      (typeof revision !== "string" || !/^c[a-z0-9-]{1,72}$/i.test(revision))
+    ) {
+      throw Error("Unrecognized storage revision.");
+    }
+    return { present: true, revision: revision ?? null };
+  }
+  function same(a, b) {
+    return a.present === b.present && a.revision === b.revision;
+  }
+  function open() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open("crophandoff-workbench-v1", 1);
+      let refused = false;
+      request.onupgradeneeded = () => request.result.createObjectStore("desk");
+      request.onsuccess = () => {
+        const db = request.result;
+        if (refused) {
+          db.close();
+          return;
+        }
+        db.onversionchange = () => db.close();
+        resolve(db);
+      };
+      request.onerror = () =>
+        reject(request.error || Error("Could not open local storage."));
+      request.onblocked = () => {
+        refused = true;
+        reject(Error("Close other CropHandoff windows and try again."));
+      };
+    });
+  }
+  async function tx(mode, callback) {
+    const db = await open();
+    try {
+      return await new Promise((resolve, reject) => {
+        const transaction = db.transaction("desk", mode);
+        const store = transaction.objectStore("desk");
+        let result, failure;
+        transaction.oncomplete = () => resolve(result);
+        transaction.onerror = () => {}; // the default abort will deliver the error
+        transaction.onabort = () =>
+          reject(
+            failure ||
+              transaction.error ||
+              Error("Local storage transaction interrupted."),
+          );
+        function abort(error) {
+          failure = error;
+          try {
+            transaction.abort();
+          } catch {
+            reject(error);
+          }
+        }
+        const read = store.openCursor("current");
+        read.onsuccess = () => {
+          try {
+            result = callback(read.result, store);
+          } catch (e) {
+            abort(e);
+          }
+        };
+      });
+    } finally {
+      db.close();
+    }
+  }
+  root.CropDB = {
+    load: () =>
+      tx("readonly", (cursor) => ({
+        version: tag(cursor),
+        data: cursor?.value,
+      })),
+    save: (snapshot, expected) =>
+      tx("readwrite", (cursor, store) => {
+        if (!expected || !same(tag(cursor), expected)) {
+          let err = Error("Another desk changed local storage.");
+          err.name = "DeskConflict";
+          throw err;
+        }
+        const revision = root.CropModel.id();
+        store.put({ ...snapshot, [REV]: revision }, "current");
+        return { present: true, revision };
+      }),
+  };
+})(globalThis);
+
+(function (root) {
+  "use strict";
+  const M = CropModel;
+  function canvas(w, h) {
+    let c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+  function toBlob(c, type, quality) {
+    return new Promise((ok, no) =>
+      c.toBlob(
+        (b) =>
+          b && b.type === type
+            ? ok(b)
+            : no(
+                Error(
+                  "This browser cannot export " +
+                    type +
+                    ". Change the output format.",
+                ),
+              ),
+        type,
+        quality,
+      ),
+    );
+  }
+  function load(blob) {
+    return new Promise((ok, no) => {
+      let u = URL.createObjectURL(blob),
+        im = new Image();
+      im.onload = () => {
+        URL.revokeObjectURL(u);
+        ok(im);
+      };
+      im.onerror = () => {
+        URL.revokeObjectURL(u);
+        no(Error("Could not decode a source image."));
+      };
+      im.src = u;
+    });
+  }
+  function paint(c, im, t, p) {
+    const f = M.geometry(im.naturalWidth, im.naturalHeight, t, p),
+      ctx = c.getContext("2d"),
+      x = c.width / t.w,
+      y = c.height / t.h;
+    ctx.fillStyle = t.bg;
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(
+      im,
+      f.sx,
+      f.sy,
+      f.sw,
+      f.sh,
+      f.dx * x,
+      f.dy * y,
+      f.dw * x,
+      f.dh * y,
+    );
+    return f;
+  }
+  function demo(n) {
+    const c = canvas(n ? 1200 : 1600, n ? 1300 : 1000),
+      g = c.getContext("2d"),
+      W = c.width,
+      H = c.height;
+    let gr = g.createLinearGradient(0, 0, W, H);
+    gr.addColorStop(0, n ? "#e3d7c1" : "#dfad87");
+    gr.addColorStop(1, n ? "#708f80" : "#ae6653");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, W, H);
+    const plane = n ? "#618476" : "#e0ad85";
+    g.fillStyle = plane;
+    g.beginPath();
+    g.moveTo(0, H * 0.72);
+    g.lineTo(W, H * 0.56);
+    g.lineTo(W, H);
+    g.lineTo(0, H);
+    g.fill();
+    g.save();
+    g.translate(W * (n ? 0.33 : 0.72), H * 0.7);
+    g.scale(n ? 1 : 1.08, 1.1);
+    g.fillStyle = "#1a261f40";
+    g.beginPath();
+    g.ellipse(25, 55, 205, 31, -0.04, 0, Math.PI * 2);
+    g.fill();
+    if (n) {
+      g.fillStyle = "#2a453c";
+      g.fillRect(-88, -180, 176, 220);
+      g.beginPath();
+      g.ellipse(0, -180, 88, 19, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#8baf99";
+      g.beginPath();
+      g.ellipse(-6, -181, 73, 12, 0, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = "#374c39";
+      g.lineWidth = 5;
+      for (let a = 0; a < 8; a++) {
+        let dx = (a - 3) * 26,
+          dy = -330 - Math.abs(Math.sin(a)) * 140;
+        g.beginPath();
+        g.moveTo(0, -178);
+        g.quadraticCurveTo(dx * 0.2, dy + 10, dx, dy);
+        g.stroke();
+        g.fillStyle = a % 2 ? "#496d55" : "#294f3c";
+        g.beginPath();
+        g.ellipse(dx, dy, 17, 48, (a - 4) * 0.26, 0, 7);
+        g.fill();
+      }
+    } else {
+      let v = g.createLinearGradient(-138, 0, 140, 0);
+      v.addColorStop(0, "#945542");
+      v.addColorStop(0.35, "#df9366");
+      v.addColorStop(0.61, "#e8ae80");
+      v.addColorStop(1, "#ad6548");
+      g.fillStyle = v;
+      g.beginPath();
+      g.moveTo(-47, -301);
+      g.lineTo(-47, -234);
+      g.bezierCurveTo(-65, -174, -171, -143, -137, -28);
+      g.bezierCurveTo(-118, 45, -65, 56, 0, 56);
+      g.bezierCurveTo(111, 60, 156, 26, 145, -67);
+      g.bezierCurveTo(133, -155, 61, -177, 49, -232);
+      g.lineTo(49, -301);
+      g.closePath();
+      g.fill();
+      g.fillStyle = "#99573d";
+      g.beginPath();
+      g.ellipse(0, -302, 51, 12, 0, 0, 7);
+      g.fill();
+      g.fillStyle = "#48352a";
+      g.beginPath();
+      g.ellipse(0, -302, 36, 6, 0, 0, 7);
+      g.fill();
+    }
+    g.restore();
+    return toBlob(c, "image/png", 1);
+  }
+  root.CropRender = { canvas, toBlob, load, paint, demo };
+})(globalThis);
+
+/* Bound source dimensions before assigning the compressed file to an image decoder. */
+(function (root) {
+  function dimensions(a, type) {
+    const d = new DataView(a.buffer, a.byteOffset, a.byteLength);
+    const ascii = (s, n) => String.fromCharCode(...a.slice(s, s + n));
+    const u24 = (s) => a[s] | (a[s + 1] << 8) | (a[s + 2] << 16);
+    let w, h;
+    if (type === "image/png" && a.length >= 24 && ascii(12, 4) === "IHDR") {
+      w = d.getUint32(16);
+      h = d.getUint32(20);
+    }
+    if (type === "image/jpeg" && a[0] === 255 && a[1] === 216) {
+      const frames = [
+        192, 193, 194, 195, 197, 198, 199, 201, 202, 203, 205, 206, 207,
+      ];
+      let i = 2;
+      while (i + 3 < a.length) {
+        if (a[i++] !== 255) break;
+        while (a[i] === 255) i++;
+        let marker = a[i++];
+        if (marker === 217 || marker === 218) break;
+        if (marker === 1 || (marker >= 208 && marker <= 215)) continue;
+        if (i + 2 > a.length) break;
+        const size = d.getUint16(i);
+        if (size < 2 || i + size > a.length) break;
+        if (frames.includes(marker) && size >= 8) {
+          h = d.getUint16(i + 3);
+          w = d.getUint16(i + 5);
+          break;
+        }
+        i += size;
+      }
+    }
+    if (
+      type === "image/webp" &&
+      a.length >= 25 &&
+      ascii(0, 4) === "RIFF" &&
+      ascii(8, 4) === "WEBP"
+    ) {
+      let kind = ascii(12, 4);
+      if (kind === "VP8X" && a.length >= 30) {
+        if (a[20] & 2)
+          throw Error("Animated WebP is not supported. Use a still image.");
+        w = u24(24) + 1;
+        h = u24(27) + 1;
+      } else if (kind === "VP8L" && a[20] === 0x2f) {
+        let bits = d.getUint32(21, true);
+        w = (bits & 16383) + 1;
+        h = ((bits >>> 14) & 16383) + 1;
+      } else if (
+        kind === "VP8 " &&
+        a.length >= 30 &&
+        a[23] === 157 &&
+        a[24] === 1 &&
+        a[25] === 42
+      ) {
+        w = d.getUint16(26, true) & 16383;
+        h = d.getUint16(28, true) & 16383;
+      }
+    }
+    if (!w || !h)
+      throw Error("Missing image dimensions or unsupported image header.");
+    return [w, h];
+  }
+  // Read only chunk headers, even when an animation marker follows a large
+  // ancillary chunk. No compressed pixel payload needs to be copied/decoded.
+  async function requireStill(blob, type) {
+    if (type === "image/png") {
+      let pos = 8,
+        count = 0;
+      while (pos + 12 <= blob.size && ++count <= 10000) {
+        const a = new Uint8Array(await blob.slice(pos, pos + 8).arrayBuffer()),
+          d = new DataView(a.buffer);
+        const n = d.getUint32(0),
+          kind = String.fromCharCode(...a.slice(4));
+        if (["acTL", "fcTL", "fdAT"].includes(kind))
+          throw Error("Animated PNG is not supported. Use a still image.");
+        if (n > blob.size - pos - 12) throw Error("Incomplete PNG chunk.");
+        if (kind === "IEND") {
+          if (n !== 0) throw Error("Invalid PNG ending.");
+          return;
+        }
+        pos += 12 + n;
+      }
+      throw Error("Incomplete PNG or too many metadata chunks.");
+    }
+    if (type === "image/webp") {
+      let pos = 12,
+        count = 0;
+      while (pos + 8 <= blob.size && ++count <= 10000) {
+        const a = new Uint8Array(await blob.slice(pos, pos + 8).arrayBuffer()),
+          d = new DataView(a.buffer);
+        const n = d.getUint32(4, true),
+          kind = String.fromCharCode(...a.slice(0, 4));
+        if (kind === "ANIM" || kind === "ANMF")
+          throw Error("Animated WebP is not supported. Use a still image.");
+        if (n + (n % 2) > blob.size - pos - 8)
+          throw Error("Incomplete WebP chunk.");
+        pos += 8 + n + (n % 2);
+      }
+      if (pos !== blob.size)
+        throw Error("Incomplete WebP or too many metadata chunks.");
+    }
+  }
+  const api = { dimensions, requireStill };
+  if (typeof module !== "undefined") module.exports = api;
+  root.CropHeaders = api;
+})(globalThis);
+
+/* Review marks belong to the exact recipe and effective crop, not simply to a filename. */
+(function (root) {
+  const M = root.CropModel;
+  function revision(p, kit) {
+    return JSON.stringify([
+      kit.name,
+      p.alt || "",
+      p.credit || "",
+      kit.targets.map((t) => [
+        t.id,
+        t.name,
+        t.w,
+        t.h,
+        t.fit,
+        t.format,
+        t.quality,
+        t.bg,
+        t.noUpscale,
+        ...(p.overrides[t.id] || p.point),
+      ]),
+    ]);
+  }
+  function approved(p, kit) {
+    return (
+      typeof p.proofRevision === "string" &&
+      p.proofRevision === revision(p, kit)
+    );
+  }
+  function findings(p, kit) {
+    return kit.targets.map((t) => {
+      const g = M.geometry(
+        p.im.naturalWidth,
+        p.im.naturalHeight,
+        t,
+        p.overrides[t.id] || p.point,
+      );
+      return {
+        t,
+        g,
+        alert: g.blocked
+          ? "Will skip: no upscaling"
+          : g.upscale
+            ? "Will enlarge source"
+            : g.visible < 0.35
+              ? "Tight crop: " + Math.round(g.visible * 100) + "% visible"
+              : "",
+      };
+    });
+  }
+  const api = { revision, approved, findings };
+  if (typeof module !== "undefined") module.exports = api;
+  root.CropReview = api;
+})(globalThis);
+
+(() => {
+  "use strict";
+  const M = CropModel,
+    R = CropRender,
+    Z = CropZip,
+    $ = (id) => document.getElementById(id),
+    q = (s) => document.querySelector(s),
+    copy = (v) => structuredClone(v),
+    T = M.LIMIT;
+  const S = {
+    kit: copy(M.presets[0]),
+    kits: [],
+    photos: [],
+    photoId: null,
+    targetId: "lead",
+    scope: "all",
+  };
+  let busy = false,
+    cancelJob = false,
+    timer,
+    saveTimer,
+    writeChain = Promise.resolve(),
+    rev = 0,
+    committedRev = 0,
+    diskVersion = null,
+    mode = "loading", // loading/read-error/ready/write-error/conflict/temporary
+    sampleDesk = false,
+    bootInFlight = false,
+    canvasMode = "source";
+  const photo = () => S.photos.find((p) => p.id === S.photoId),
+    target = () =>
+      S.kit.targets.find((t) => t.id === S.targetId) || S.kit.targets[0],
+    effective = (p, t) => p.overrides[t.id] || p.point;
+  function el(tag, text, cls) {
+    let n = document.createElement(tag);
+    if (text !== undefined) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  }
+  function button(root, label, fun, cls = "") {
+    let b = el("button", label, cls);
+    b.type = "button";
+    b.onclick = safe(fun);
+    root.append(b);
+    return b;
+  }
+  function say(s) {
+    clearTimeout(timer);
+    $("status").textContent = s;
+    if (s) timer = setTimeout(() => ($("status").textContent = ""), 6500);
+  }
+  function fail(e) {
+    const s = e?.message || String(e);
+    say(s);
+    const msg = $("dialogError");
+    if (msg) msg.textContent = s;
+  }
+  function safe(f) {
+    return async (ev) => {
+      try {
+        await f(ev);
+      } catch (e) {
+        fail(e);
+      }
+    };
+  }
+  const blob64 = (b) =>
+    new Promise((yes, no) => {
+      let r = new FileReader();
+      r.onload = () => yes(r.result.split(",")[1]);
+      r.onerror = () => no(Error("Could not read image"));
+      r.readAsDataURL(b);
+    });
+  function snap() {
+    return {
+      kind: "crophandoff-desk",
+      version: 1,
+      kit: copy(S.kit),
+      kits: copy(S.kits),
+      photos: S.photos.map(({ im, url, ...p }) => structuredClone(p)),
+      photoId: S.photoId,
+      targetId: S.targetId,
+      sampleDesk,
+    };
+  }
+  const editable = () => !["loading", "read-error"].includes(mode);
+  function storageState(next, message) {
+    mode = next;
+    $("desk").inert = !editable();
+    $("saved").textContent = message;
+    const banner = $("storageNotice"),
+      actions = $("storageActions");
+    actions.replaceChildren();
+    $("storageMessage").textContent = message;
+    banner.hidden = next === "ready";
+    if (next === "read-error") {
+      $("storageMessage").textContent =
+        message +
+        " Nothing was written. Retry, or work in a temporary desk that cannot overwrite local storage.";
+      button(actions, "Retry opening local desk", boot, "primary");
+      button(actions, "Open temporary desk", async () => {
+        if (
+          mode !== "read-error" ||
+          !confirm(
+            "Open a new temporary desk without touching saved local data? It will not auto-save. Keep a manual backup.",
+          )
+        )
+          return;
+        storageState("loading", "Opening temporary desk…");
+        try {
+          S.photos.forEach(release);
+          Object.assign(S, {
+            photos: [],
+            kits: [],
+            kit: copy(M.presets[0]),
+            photoId: null,
+            targetId: "lead",
+            scope: "all",
+          });
+          sampleDesk = false;
+          draw();
+          rev++;
+          storageState(
+            "temporary",
+            "Temporary desk · not saved locally. Back up before closing.",
+          );
+        } catch (e) {
+          storageState("read-error", "Could not open temporary desk.");
+          fail(e);
+        }
+      });
+    }
+    if (next === "write-error") {
+      $("storageMessage").textContent =
+        message +
+        " Your edits are still open. Keep a manual backup or retry without overwriting another desk.";
+      button(
+        actions,
+        "Retry saving",
+        async () => {
+          if (mode !== "write-error") return;
+          storageState("ready", "Retrying local save…");
+          await flush();
+        },
+        "primary",
+      );
+    }
+    if (["write-error", "conflict", "temporary"].includes(next)) {
+      button(actions, "Download desk backup", backup);
+      button(actions, "Reload saved desk", () => {
+        if (
+          rev !== committedRev &&
+          !confirm(
+            "Reload the saved desk? Uncommitted changes in this window will be lost unless you downloaded a backup.",
+          )
+        )
+          return;
+        location.reload();
+      });
+    }
+    updateDialogStorageStatus();
+  }
+  function updateDialogStorageStatus() {
+    const warning = $("dialogStorageWarning");
+    if (!warning) return;
+    warning.hidden = !["write-error", "conflict", "temporary"].includes(mode);
+    warning.textContent = warning.hidden
+      ? ""
+      : $("storageMessage").textContent +
+        " Close this dialog to use recovery actions.";
+  }
+  function dirty() {
+    if (!editable()) return;
+    rev++;
+    if (mode !== "ready") return;
+    clearTimeout(saveTimer);
+    $("saved").textContent = "Saving on this device…";
+    saveTimer = setTimeout(flush, 180);
+  }
+  function flush() {
+    clearTimeout(saveTimer);
+    if (mode !== "ready" || rev === committedRev) return writeChain;
+    // The queued work checks state and captures the latest revision only when
+    // it actually starts. On any failure all later queued writes stop.
+    writeChain = writeChain.then(async () => {
+      if (mode !== "ready" || rev === committedRev) return;
+      const t = rev;
+      try {
+        const v = snap();
+        diskVersion = await CropDB.save(v, diskVersion);
+        committedRev = t;
+        if (t === rev) $("saved").textContent = "Saved on this device";
+      } catch (e) {
+        if (e?.name === "DeskConflict")
+          storageState(
+            "conflict",
+            "Another desk changed local storage · saving stopped. Download a backup of this window before reloading.",
+          );
+        else
+          storageState(
+            "write-error",
+            "Local save failed · edits are not saved (" +
+              (e?.name || "storage error") +
+              ")",
+          );
+      }
+    });
+    return writeChain;
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flush();
+  });
+  addEventListener("beforeunload", (e) => {
+    if (editable() && rev !== committedRev) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+  async function inputBlob(f) {
+    if (!(f instanceof Blob) || !f.size || f.size > T.bytes)
+      throw Error("A source is empty or too large.");
+    const a = new Uint8Array(await f.slice(0, 12).arrayBuffer());
+    let type =
+      a[0] === 255 && a[1] === 216 && a[2] === 255
+        ? "image/jpeg"
+        : a[0] === 137 && a[1] === 80 && a[2] === 78 && a[3] === 71
+          ? "image/png"
+          : String.fromCharCode(...a.slice(0, 4)) === "RIFF" &&
+              String.fromCharCode(...a.slice(8, 12)) === "WEBP"
+            ? "image/webp"
+            : null;
+    if (!type) throw Error("Choose a JPG, PNG or WebP raster image.");
+    const [width, height] = CropHeaders.dimensions(
+      new Uint8Array(await f.slice(0, 1024 * 1024).arrayBuffer()),
+      type,
+    );
+    if (width * height > T.sourceArea || width > 32768 || height > 32768)
+      throw Error("Source exceeds 30 megapixels or 32,768 pixels on one side.");
+    await CropHeaders.requireStill(f, type);
+    return f.type === type ? f : f.slice(0, f.size, type);
+  }
+  async function ready(p) {
+    if (
+      !M.validId(p.id) ||
+      !p.name ||
+      typeof p.name !== "string" ||
+      p.name.length > 180
+    )
+      throw Error("Invalid source entry.");
+    const blob = await inputBlob(p.blob),
+      im = await R.load(blob);
+    if (im.naturalWidth * im.naturalHeight > T.sourceArea)
+      throw Error("Source exceeds 30 megapixels.");
+    let overrides = Object.create(null);
+    if (
+      !p.overrides ||
+      typeof p.overrides !== "object" ||
+      Array.isArray(p.overrides) ||
+      Object.keys(p.overrides).length > 100
+    )
+      throw Error("Invalid crop overrides.");
+    for (const [k, v] of Object.entries(p.overrides)) {
+      if (!M.validId(k)) throw Error("Invalid crop output ID.");
+      overrides[k] = M.point(v);
+    }
+    return {
+      id: p.id,
+      name: p.name,
+      point: M.point(p.point),
+      alt: typeof p.alt === "string" ? p.alt.slice(0, 500) : "",
+      credit: typeof p.credit === "string" ? p.credit.slice(0, 160) : "",
+      noteDraft:
+        p.noteDraft &&
+        typeof p.noteDraft.alt === "string" &&
+        typeof p.noteDraft.credit === "string"
+          ? {
+              alt: p.noteDraft.alt.slice(0, 500),
+              credit: p.noteDraft.credit.slice(0, 160),
+            }
+          : null,
+      proofRevision:
+        typeof p.proofRevision === "string"
+          ? p.proofRevision.slice(0, 10000)
+          : "",
+      overrides,
+      blob,
+      im,
+      url: URL.createObjectURL(blob),
+    };
+  }
+  function release(p) {
+    URL.revokeObjectURL(p.url);
+    p.im.src = "";
+  }
+  function checkBudget(ps, b = 0, a = 0) {
+    if (
+      ps.length > T.items ||
+      ps.reduce((v, p) => v + p.blob.size, b) > T.bytes ||
+      ps.reduce((v, p) => v + p.im.naturalWidth * p.im.naturalHeight, a) >
+        T.batchArea
+    )
+      throw Error(
+        "Desk limit: 24 photos, 48 MiB compressed, 96 megapixels total.",
+      );
+  }
+  async function restore(v, encoded = false) {
+    if (
+      v?.kind !== "crophandoff-desk" ||
+      v.version !== 1 ||
+      !Array.isArray(v.photos) ||
+      v.photos.length > T.items ||
+      !Array.isArray(v.kits) ||
+      v.kits.length > T.kits
+    )
+      throw Error("Not a supported CropHandoff desk backup.");
+    const kit = M.kit(v.kit),
+      kits = v.kits.map(M.kit),
+      ps = [];
+    let bytes = 0;
+    try {
+      for (let row of v.photos) {
+        if (encoded) {
+          if (
+            typeof row?.data !== "string" ||
+            row.data.length > Math.ceil(T.bytes / 3) * 4 ||
+            typeof row.type !== "string"
+          )
+            throw Error("Invalid source data.");
+          let raw = atob(row.data);
+          bytes += raw.length;
+          if (bytes > T.bytes) throw Error("Backup exceeds the source limit.");
+          let arr = Uint8Array.from(raw, (ch) => ch.charCodeAt(0));
+          row = { ...row, blob: new Blob([arr], { type: row.type }) };
+        }
+        let p = await ready(row);
+        ps.push(p);
+        checkBudget(ps);
+      }
+      if (new Set(ps.map((p) => p.id)).size !== ps.length)
+        throw Error("Duplicate source IDs.");
+    } catch (e) {
+      ps.forEach(release);
+      throw e;
+    }
+    S.photos.forEach(release);
+    S.photos = ps;
+    S.kit = kit;
+    S.kits = kits;
+    S.photoId = ps.some((p) => p.id === v.photoId) ? v.photoId : ps[0]?.id;
+    S.targetId =
+      kit.targets.find((t) => t.id === v.targetId)?.id || kit.targets[0].id;
+    S.scope = "all";
+    sampleDesk = v.sampleDesk === true;
+    draw();
+  }
+  async function addFiles(fs) {
+    if (!editable() || busy || !fs.length) return;
+    busy = true;
+    draw();
+    let added = 0,
+      errors = [];
+    try {
+      for (const [index, file] of fs.entries()) {
+        $("sourceActivity").textContent =
+          "Reading photo " + (index + 1) + " of " + fs.length + "…";
+        let p;
+        try {
+          const prior = sampleDesk ? [] : S.photos;
+          if (
+            prior.length >= T.items ||
+            file.size + prior.reduce((a, x) => a + x.blob.size, 0) > T.bytes
+          )
+            throw Error("Desk is full.");
+          p = await ready({
+            id: M.id(),
+            name: file.name.slice(0, 180),
+            blob: file,
+            point: [0.5, 0.5],
+            overrides: {},
+          });
+          checkBudget([...prior, p]);
+          if (sampleDesk) {
+            S.photos.forEach(release);
+            S.photos = [];
+            sampleDesk = false;
+          }
+          S.photos.push(p);
+          if (!added) S.photoId = p.id;
+          added++;
+        } catch (e) {
+          if (p && !S.photos.includes(p)) release(p);
+          errors.push(file.name + ": " + e.message);
+        }
+      }
+    } finally {
+      busy = false;
+      $("files").value = "";
+      draw();
+      if (added) {
+        dirty();
+        await flush();
+      }
+      say(
+        added +
+          " added." +
+          (errors.length ? " Not added: " + errors.slice(0, 2).join("; ") : ""),
+      );
+    }
+  }
+  function selectedPoint(p, t) {
+    return S.scope === "one" ? effective(p, t) : p.point;
+  }
+  function refreshReviewCount() {
+    $("counts").textContent =
+      S.photos.length +
+      " photos · " +
+      S.kit.targets.length +
+      " placements each · " +
+      S.photos.filter((p) => !p.noteDraft && CropReview.approved(p, S.kit))
+        .length +
+      " reviewed";
+  }
+  function setPoint(v, commit = true) {
+    let p = photo(),
+      t = target();
+    if (!p || busy) return;
+    if (S.scope === "one") p.overrides[t.id] = M.point(v);
+    else p.point = M.point(v);
+    updateStage();
+    renderProofs();
+    refreshReviewCount();
+    renderSourceStates();
+    if (commit) dirty();
+  }
+  function setTarget(id, focusCard = true) {
+    if (busy || !editable()) return;
+    S.targetId = id;
+    draw();
+    // The proof cards are rebuilt, so keep keyboard navigation on the newly
+    // selected card instead of leaving document.body focused.
+    if (focusCard)
+      q('#proofs .card[aria-pressed="true"]')?.focus({ preventScroll: true });
+    dirty();
+  }
+  function updateStage() {
+    let p = photo(),
+      t = target();
+    $("imBox").hidden = !p || canvasMode !== "source";
+    $("frameBox").hidden = !p || canvasMode !== "frame";
+    $("empty").hidden = !!p;
+    $("sourceView").setAttribute("aria-pressed", canvasMode === "source");
+    $("outputView").setAttribute("aria-pressed", canvasMode === "frame");
+    $("activeTarget").textContent = "Focal point · " + t.name;
+    $("placementSelect").value = t.id;
+    $("placementSelect").disabled = busy || !p;
+    $("targetSpec").textContent =
+      t.w +
+      " × " +
+      t.h +
+      " px · " +
+      t.format.toUpperCase() +
+      " · " +
+      (t.fit === "cover" ? "Crop to fill" : "Fit with matte");
+    for (let k of [
+      "fx",
+      "fy",
+      "scope",
+      "reset",
+      "remove",
+      "sourceView",
+      "outputView",
+    ])
+      $(k).disabled = !p || busy;
+    if (!p) {
+      $("stageImage").removeAttribute("src");
+      $("photoTitle").textContent = "Empty tray";
+      $("photoInfo").textContent = "";
+      $("hint").textContent = "Select a source photo first.";
+      $("canvasHelp").textContent = "Add or drop still images to begin.";
+      $("frameStatus").textContent = "";
+      return;
+    }
+    $("photoTitle").textContent = p.name;
+    $("photoInfo").textContent = p.im.naturalWidth + " × " + p.im.naturalHeight;
+    if ($("stageImage").getAttribute("src") !== p.url)
+      $("stageImage").src = p.url;
+    let [x, y] = selectedPoint(p, t);
+    $("scope").value = S.scope;
+    for (const [k, f] of [
+      ["x", x],
+      ["y", y],
+    ]) {
+      $("f" + k).value = Math.round(f * 100);
+      $("o" + k).textContent = Math.round(f * 100) + "%";
+    }
+    $("pin").style.left = x * 100 + "%";
+    $("pin").style.top = y * 100 + "%";
+    const g = M.geometry(
+        p.im.naturalWidth,
+        p.im.naturalHeight,
+        t,
+        effective(p, t),
+      ),
+      style = $("cropRect").style;
+    for (const [key, n] of [
+      ["left", g.sx / p.im.naturalWidth],
+      ["top", g.sy / p.im.naturalHeight],
+      ["width", g.sw / p.im.naturalWidth],
+      ["height", g.sh / p.im.naturalHeight],
+    ])
+      style[key] = n * 100 + "%";
+    $("hint").textContent =
+      S.scope === "all" && p.overrides[t.id]
+        ? "This output has its own focal point."
+        : S.scope === "one"
+          ? "Only this output changes."
+          : "Click the subject or use the sliders.";
+    $("canvasHelp").textContent =
+      canvasMode === "source"
+        ? "Click the subject to position the crop. Shaded areas are excluded from this placement."
+        : "Framed composition preview, not a compression or colour-management proof. Use X/Y controls to move the crop.";
+    $("frameStatus").textContent = g.blocked
+      ? "Will be skipped: no upscaling"
+      : (g.upscale ? "Enlarged · " : "") +
+        (t.fit === "cover"
+          ? Math.round(g.visible * 100) + "% of source"
+          : "Full source");
+    if (canvasMode === "frame") {
+      const c = $("frameCanvas"),
+        scale = Math.min(1, 1000 / Math.max(t.w, t.h));
+      c.width = Math.max(1, Math.round(t.w * scale));
+      c.height = Math.max(1, Math.round(t.h * scale));
+      R.paint(c, p.im, t, effective(p, t));
+      c.setAttribute(
+        "aria-label",
+        "Framed output preview: " +
+          t.name +
+          ", " +
+          t.w +
+          " by " +
+          t.h +
+          " pixels" +
+          (g.blocked ? ", will be skipped" : ""),
+      );
+    }
+  }
+  function renderProofs() {
+    const area = $("proofs");
+    area.replaceChildren();
+    let p = photo();
+    for (const t of S.kit.targets) {
+      let b = el("button", undefined, "card");
+      b.setAttribute("aria-pressed", t.id === target().id);
+      b.disabled = busy;
+      b.onclick = () => setTarget(t.id);
+      let c = R.canvas(
+        Math.max(1, Math.round((130 * t.w) / Math.max(t.w, t.h))),
+        Math.max(1, Math.round((130 * t.h) / Math.max(t.w, t.h))),
+      );
+      c.setAttribute("aria-hidden", "true");
+      b.append(c);
+      let txt = el("span", t.name);
+      txt.append(
+        el("small", t.w + " × " + t.h + " · " + t.format.toUpperCase()),
+      );
+      if (p) {
+        let f = R.paint(c, p.im, t, effective(p, t));
+        txt.append(
+          el(
+            "small",
+            f.blocked
+              ? "Skipped · no upscale"
+              : (t.fit === "cover"
+                  ? Math.round(f.visible * 100) + "% of photo"
+                  : "Full photo") +
+                  (f.upscale ? " · enlarged" : "") +
+                  (p.overrides[t.id] ? " · custom focus" : ""),
+            f.blocked ? "warn" : undefined,
+          ),
+        );
+      }
+      b.append(txt);
+      area.append(b);
+    }
+  }
+  function sourceState(p) {
+    return p.noteDraft
+      ? "Note draft"
+      : CropReview.approved(p, S.kit)
+        ? "Reviewed"
+        : "Not reviewed";
+  }
+  function renderSourceStates() {
+    const tiles = $("sources").querySelectorAll(".source");
+    S.photos.forEach((p, i) => {
+      const status = tiles[i]?.querySelector(".source-state");
+      if (status) status.textContent = sourceState(p);
+    });
+  }
+  function selectPhoto(id, focusTile = false) {
+    if (busy || !editable() || !S.photos.some((p) => p.id === id)) return;
+    S.photoId = id;
+    draw();
+    const tile = q('#sources .source[aria-pressed="true"]');
+    if (focusTile) tile?.focus({ preventScroll: true });
+    tile?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+      behavior: "auto",
+    });
+    dirty();
+  }
+  function stepPhoto(delta) {
+    const index = S.photos.findIndex((p) => p.id === S.photoId) + delta;
+    if (S.photos[index]) {
+      const origin = document.activeElement;
+      selectPhoto(S.photos[index].id);
+      if (origin === $("prevPhoto") && origin.disabled)
+        $("nextPhoto").focus({ preventScroll: true });
+      if (origin === $("nextPhoto") && origin.disabled)
+        $("prevPhoto").focus({ preventScroll: true });
+    }
+  }
+  function draw() {
+    $("add").querySelector("span").textContent = sampleDesk
+      ? "Your first import replaces the sample shoot"
+      : "JPG, PNG, WebP · or drop here";
+    let tray = $("sources"),
+      scroll = tray.scrollLeft;
+    tray.replaceChildren();
+    for (let p of S.photos) {
+      let b = el("button", undefined, "source");
+      b.setAttribute("aria-pressed", p.id === S.photoId);
+      b.disabled = busy;
+      let img = el("img");
+      img.alt = "";
+      img.src = p.url;
+      let span = el("span");
+      const sourceName = el("span", p.name, "source-name");
+      sourceName.title = p.name;
+      span.append(
+        sourceName,
+        el("small", p.im.naturalWidth + " × " + p.im.naturalHeight),
+      );
+      span.append(el("small", sourceState(p), "source-state"));
+      b.append(img, span);
+      b.onclick = () => selectPhoto(p.id, true);
+      tray.append(b);
+    }
+    tray.scrollLeft = scroll;
+    $("kitSummary").textContent = S.kit.name;
+    const placement = $("placementSelect");
+    placement.replaceChildren();
+    for (const t of S.kit.targets) {
+      const option = el("option", t.name);
+      option.value = t.id;
+      placement.append(option);
+    }
+    placement.value = target().id;
+    $("counts").textContent =
+      S.photos.length +
+      " photos · " +
+      S.kit.targets.length +
+      " placements each · " +
+      S.photos.filter((p) => !p.noteDraft && CropReview.approved(p, S.kit))
+        .length +
+      " reviewed";
+    $("export").disabled = !S.photos.length || busy;
+    for (const id of ["add", "deskMenu", "editKit", "switchKit", "reviewDesk"])
+      $(id).disabled = busy;
+    const index = S.photos.findIndex((p) => p.id === S.photoId);
+    $("prevPhoto").disabled = busy || index <= 0;
+    $("nextPhoto").disabled = busy || index < 0 || index >= S.photos.length - 1;
+    $("sourcePosition").textContent = index + 1 + " / " + S.photos.length;
+    $("sourceActivity").textContent = busy
+      ? "Working…"
+      : sampleDesk
+        ? "Example shoot"
+        : S.photos.length
+          ? "Source images"
+          : "No source images";
+    $("sources").setAttribute("aria-busy", busy);
+    renderProofs();
+    updateStage();
+  }
+  function popup(title) {
+    let d = $("dialog");
+    $("dialogTitle").textContent = title;
+    let b = $("body");
+    b.replaceChildren();
+    if (!d.open) d.showModal();
+    const storageWarning = el("p", "", "dialog-storage-warning");
+    storageWarning.id = "dialogStorageWarning";
+    storageWarning.setAttribute("role", "alert");
+    b.append(storageWarning);
+    updateDialogStorageStatus();
+    let err = el("p", "", "error");
+    err.id = "dialogError";
+    err.setAttribute("role", "alert");
+    b.append(err);
+    return b;
+  }
+  function field(parent, label, val, typ = "text") {
+    let l = el("label", label),
+      i = el("input");
+    i.type = typ;
+    if (typ === "checkbox") i.checked = val;
+    else i.value = val;
+    l.append(i);
+    parent.append(l);
+    return i;
+  }
+  function select(parent, label, opts, val) {
+    let l = el("label", label),
+      s = el("select");
+    for (let [k, n] of opts) {
+      let o = el("option", n);
+      o.value = k;
+      s.append(o);
+    }
+    s.value = val;
+    l.append(s);
+    parent.append(l);
+    return s;
+  }
+  function useKit(k) {
+    S.kit = M.kit(k);
+    S.targetId = S.kit.targets[0].id;
+    draw();
+    dirty();
+    $("dialog").close();
+  }
+  function chooser() {
+    let b = popup("Production kits");
+    b.append(
+      el(
+        "p",
+        "Switch the active output set without changing your originals. Existing crops are remembered for outputs with the same ID.",
+      ),
+    );
+    for (const [heading, vs] of [
+      ["Studio defaults", M.presets],
+      ["Your saved kits", S.kits],
+    ]) {
+      b.append(el("h3", heading));
+      if (!vs.length)
+        b.append(el("p", "Edit the current kit and save a named copy here."));
+      for (const [i, k] of vs.entries()) {
+        let row = el("div", "", "group");
+        let pick = button(row, k.name, () => useKit(k), "opt");
+        pick.append(el("small", k.targets.map((t) => t.name).join(" · ")));
+        if (vs === S.kits)
+          button(row, "Delete saved kit", () => {
+            if (
+              confirm(
+                "Delete saved kit “" +
+                  k.name +
+                  "”? This does not change the active kit.",
+              )
+            ) {
+              S.kits.splice(i, 1);
+              dirty();
+              chooser();
+            }
+          });
+        b.append(row);
+      }
+    }
+  }
+  function editKit(draft = copy(S.kit)) {
+    let b = popup("Edit production kit");
+    let title = field(b, "Kit name", draft.name);
+    let reads = [];
+    function build() {
+      return M.kit({ name: title.value, targets: reads.map((f) => f()) });
+    }
+    draft.targets.forEach((v, idx) => {
+      let sec = el("section", undefined, "group");
+      sec.append(el("h3", "Output " + (idx + 1)));
+      let fs = el("div", undefined, "fields");
+      let n = field(fs, "Output name", v.name),
+        w = field(fs, "Width (px)", v.w, "number"),
+        h = field(fs, "Height (px)", v.h, "number"),
+        fmt = select(
+          fs,
+          "Format",
+          [
+            ["jpeg", "JPEG"],
+            ["webp", "WebP"],
+            ["png", "PNG"],
+          ],
+          v.format,
+        ),
+        fit = select(
+          fs,
+          "Composition",
+          [
+            ["cover", "Crop to fill"],
+            ["contain", "Fit with matte"],
+          ],
+          v.fit,
+        ),
+        bg = field(fs, "Matte color", v.bg, "color"),
+        qual = field(fs, "Quality (10–100)", v.quality, "number"),
+        no = field(fs, "Skip if upscaling", v.noUpscale, "checkbox");
+      sec.append(fs);
+      reads.push(() => ({
+        id: v.id,
+        name: n.value,
+        w: Number(w.value),
+        h: Number(h.value),
+        format: fmt.value,
+        fit: fit.value,
+        bg: bg.value,
+        quality: Number(qual.value),
+        noUpscale: no.checked,
+      }));
+      if (draft.targets.length > 1)
+        button(
+          sec,
+          "Remove output",
+          () => {
+            let d = build();
+            d.targets.splice(idx, 1);
+            editKit(d);
+          },
+          "quiet",
+        );
+      b.append(sec);
+    });
+    if (draft.targets.length < T.targets)
+      button(b, "＋ Add output", () => {
+        let d = build();
+        d.targets.push(M.make(M.id(), "New output", 800, 800));
+        editKit(d);
+      });
+    button(b, "Save as reusable kit", () => {
+      const k = build(),
+        i = S.kits.findIndex(
+          (e) => e.name.toLowerCase() === k.name.toLowerCase(),
+        );
+      if (i < 0 && S.kits.length >= T.kits)
+        throw Error("At most 12 saved kits.");
+      if (i < 0) S.kits.push(k);
+      else S.kits[i] = k;
+      useKit(k);
+      say("Kit saved to this device.");
+    });
+    button(b, "Apply to desk", () => useKit(build()), "primary");
+  }
+  function download(blob, n) {
+    let a = el("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = n;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  }
+  async function backup() {
+    let v = snap();
+    for (const p of v.photos) {
+      p.data = await blob64(p.blob);
+      p.type = p.blob.type;
+      delete p.blob;
+    }
+    download(
+      new Blob([JSON.stringify(v)], { type: "application/json" }),
+      "crophandoff-desk.json",
+    );
+    say("Backup downloaded, including originals.");
+  }
+  // A review action rebuilds the contact sheet. Preserve the user's place
+  // by source identity and control role, not by a DOM node or filename.
+  // If a pointer activation did not focus a row control, keep only scroll.
+  const reviewControlOrder = ["description", "credit", "save", "discard", "mark", "inspect"];
+  function rememberReviewPosition() {
+    const dialog = $("dialog");
+    if (!dialog.open || $("dialogTitle").textContent !== "Review desk") return null;
+    const active = document.activeElement;
+    const row = active?.closest(".review-source");
+    const role = active?.dataset.reviewControl;
+    const state = { scrollTop: dialog.scrollTop };
+    if (row && dialog.contains(row) && reviewControlOrder.includes(role))
+      Object.assign(state, {
+        photoId: row.dataset.photoId,
+        ordinal: Array.from(dialog.querySelectorAll(".review-source")).indexOf(row),
+        role,
+        y: active.getBoundingClientRect().top,
+      });
+    return state;
+  }
+  function restoreReviewPosition(state) {
+    if (!state) return;
+    const dialog = $("dialog");
+    dialog.scrollTop = state.scrollTop;
+    if (!state.role) return;
+    const rows = Array.from(dialog.querySelectorAll(".review-source"));
+    const enabled = (control) =>
+      !!control && !control.disabled && control.getClientRects().length > 0;
+    const find = (row, role) =>
+      Array.from(row?.querySelectorAll("[data-review-control]") || []).find(
+        (control) => control.dataset.reviewControl === role && enabled(control),
+      );
+    const row = rows.find((item) => item.dataset.photoId === state.photoId);
+    const cut = reviewControlOrder.indexOf(state.role);
+    // Prefer the original photo / action. If the control no longer exists or
+    // is disabled, continue in the same photo, then the nearest remaining one.
+    const order = [
+      state.role,
+      ...reviewControlOrder.slice(cut + 1),
+      ...reviewControlOrder.slice(0, cut).reverse(),
+    ];
+    const nearest = rows[Math.min(state.ordinal, rows.length - 1)];
+    const control =
+      order.map((role) => find(row, role)).find(Boolean) ||
+      order.map((role) => find(nearest, role)).find(Boolean) ||
+      Array.from(dialog.querySelectorAll("[data-review-control]")).find(enabled) ||
+      $("closeDialog");
+    control.focus({ preventScroll: true });
+    if (control === $("closeDialog")) return;
+    // Restore the control's visual position, not just the raw scroll offset:
+    // saving a draft can change the height of its wrapping status text.
+    const area = dialog.getBoundingClientRect();
+    const header = dialog.querySelector("header").getBoundingClientRect();
+    const box = control.getBoundingClientRect();
+    const y = Math.max(header.bottom + 6,
+      Math.min(state.y, area.bottom - box.height - 6));
+    dialog.scrollTop += box.top - y;
+  }
+  function reviewDesk() {
+    const position = rememberReviewPosition();
+    const b = popup("Review desk");
+    b.append(
+      el(
+        "p",
+        "Inspect flagged output sizes, add accessibility/credit notes, then mark each photo reviewed. Changing its crop or recipe invalidates that mark. Note drafts save locally while typing. Save or discard each draft before delivery. Flags are reminders, not automatic exclusions (except “no upscaling”).",
+      ),
+    );
+    if (!S.photos.length) {
+      b.append(el("p", "Add a source photo first."));
+      restoreReviewPosition(position);
+      return;
+    }
+    for (const p of S.photos) {
+      const sec = el("section", undefined, "review-source");
+      sec.dataset.photoId = p.id;
+      const heading = el("div", undefined, "review-heading");
+      const thumb = el("img");
+      thumb.alt = "";
+      thumb.src = p.url;
+      heading.append(
+        thumb,
+        el(
+          "strong",
+          p.name +
+            " · " +
+            (CropReview.approved(p, S.kit) ? "reviewed" : "not reviewed"),
+        ),
+      );
+      sec.append(heading);
+      const contact = el("div", undefined, "review-contact");
+      for (const t of S.kit.targets) {
+        const tile = el("figure");
+        const c = R.canvas(
+          Math.max(1, Math.round((120 * t.w) / Math.max(t.w, t.h))),
+          Math.max(1, Math.round((120 * t.h) / Math.max(t.w, t.h))),
+        );
+        c.setAttribute("aria-hidden", "true");
+        const g = R.paint(c, p.im, t, effective(p, t));
+        tile.append(
+          c,
+          el(
+            "figcaption",
+            t.name + (g.blocked ? " · skipped" : ""),
+            g.blocked ? "warn" : "",
+          ),
+        );
+        contact.append(tile);
+      }
+      sec.append(contact);
+      const flags = CropReview.findings(p, S.kit).filter((f) => f.alert);
+      if (flags.length) {
+        let ul = el("ul");
+        for (const f of flags) ul.append(el("li", f.t.name + ": " + f.alert));
+        sec.append(ul);
+      } else sec.append(el("p", "No crop-size warnings."));
+      let alt = field(
+          sec,
+          "Image description for the delivery",
+          p.noteDraft?.alt ?? p.alt ?? "",
+        ),
+        credit = field(
+          sec,
+          "Photo credit (optional)",
+          p.noteDraft?.credit ?? p.credit ?? "",
+        );
+      alt.maxLength = 500;
+      credit.maxLength = 160;
+      alt.dataset.reviewControl = "description";
+      credit.dataset.reviewControl = "credit";
+      const pending = el(
+        "p",
+        p.noteDraft
+          ? "Uncommitted note draft (kept locally)"
+          : "Notes are up to date.",
+      );
+      pending.setAttribute("role", "status");
+      sec.append(pending);
+      function captureDraft() {
+        const current = {
+          alt: alt.value.slice(0, 500),
+          credit: credit.value.slice(0, 160),
+        };
+        p.noteDraft =
+          current.alt === (p.alt || "") && current.credit === (p.credit || "")
+            ? null
+            : current;
+        pending.textContent = p.noteDraft
+          ? "Uncommitted note draft (kept locally)"
+          : "Notes are up to date.";
+        renderSourceStates();
+        refreshReviewCount();
+        dirty();
+      }
+      alt.oninput = credit.oninput = captureDraft;
+      function notes() {
+        p.alt = alt.value.trim().slice(0, 500);
+        p.credit = credit.value.trim().slice(0, 160);
+        p.noteDraft = null;
+      }
+      button(sec, "Save notes", () => {
+        notes();
+        dirty();
+        draw();
+        reviewDesk();
+      }).dataset.reviewControl = "save";
+      button(
+        sec,
+        "Discard note draft",
+        () => {
+          p.noteDraft = null;
+          dirty();
+          reviewDesk();
+        },
+        "quiet",
+      ).dataset.reviewControl = "discard";
+      button(sec, "Mark reviewed", () => {
+        notes();
+        p.proofRevision = CropReview.revision(p, S.kit);
+        dirty();
+        draw();
+        reviewDesk();
+      }).dataset.reviewControl = "mark";
+      button(sec, "Inspect crop", () => {
+        notes();
+        S.photoId = p.id;
+        if (flags[0]) S.targetId = flags[0].t.id;
+        dirty();
+        draw();
+        $("dialog").close();
+        $("editor").focus();
+      }).dataset.reviewControl = "inspect";
+      b.append(sec);
+    }
+    let ex = button(
+      b,
+      "Export reviewed photos only",
+      () => delivery(true),
+      "primary",
+    );
+    ex.disabled = !S.photos.some((p) => CropReview.approved(p, S.kit));
+    restoreReviewPosition(position);
+  }
+  function menu() {
+    const b = popup("Workspace");
+    b.append(
+      el(
+        "p",
+        "No account or server. Separate tabs cannot silently replace a newer saved desk. Close older versions of CropHandoff first. Automatic saves belong to this browser and may not survive clearing site data or moving the app. Back up before either.",
+      ),
+    );
+    button(b, "Back up desk + original images", backup);
+    button(b, "Restore desk backup", () => {
+      $("restoreInput").value = "";
+      $("restoreInput").click();
+    });
+    b.append(el("h3", "Reusable recipes"));
+    button(b, "Export active kit as JSON", () =>
+      download(
+        new Blob(
+          [
+            JSON.stringify(
+              { kind: "crophandoff-kit", version: 1, kit: S.kit },
+              null,
+              2,
+            ),
+          ],
+          { type: "application/json" },
+        ),
+        "crophandoff-kit.json",
+      ),
+    );
+    button(b, "Import kit JSON", () => {
+      $("restoreInput").value = "";
+      $("restoreInput").click();
+    });
+    button(b, "Choose a kit", chooser);
+    b.append(el("h3", "Start over"));
+    button(b, "Clear source tray", () => {
+      if (
+        !S.photos.length ||
+        !confirm(
+          "Remove all source images from this desk? Keep a backup if you need them.",
+        )
+      )
+        return;
+      S.photos.forEach(release);
+      S.photos = [];
+      S.photoId = null;
+      sampleDesk = false;
+      dirty();
+      draw();
+      $("dialog").close();
+    });
+    button(b, "Load example shoot", async () => {
+      if (
+        S.photos.length &&
+        !confirm(
+          "Replace the source tray with two demo images? Your saved kits remain.",
+        )
+      )
+        return;
+      await demoDesk();
+      dirty();
+      $("dialog").close();
+    });
+  }
+  async function demoDesk() {
+    let ps = [];
+    for (const [i, n, p] of [
+      [0, "Ochre vessel.png", [0.72, 0.53]],
+      [1, "Studio plant.png", [0.33, 0.46]],
+    ]) {
+      let a = await ready({
+        id: M.id(),
+        name: n,
+        point: p,
+        overrides: {},
+        blob: await R.demo(i),
+      });
+      ps.push(a);
+    }
+    S.photos.forEach(release);
+    S.photos = ps;
+    S.photoId = ps[0].id;
+    sampleDesk = true;
+    draw();
+  }
+  function proofHtml(v) {
+    return (
+      '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Delivery proof</title><style>body{background:#fff;color:#202326;max-width:1100px;margin:auto;padding:24px;font:16px/1.5 Arial,sans-serif}h1{font-size:24px;overflow-wrap:anywhere}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}figure{margin:0;border:1px solid #c4cacf;padding:10px;break-inside:avoid}img{width:100%;height:180px;object-fit:contain}figcaption{margin-top:8px;overflow-wrap:anywhere}@media print{body{padding:0}section{grid-template-columns:repeat(3,minmax(0,1fr))}img{height:125px}}</style><h1>' +
+      M.escape(v.kit.name) +
+      "</h1><p>CropHandoff delivery proof · " +
+      v.outputs.length +
+      " exported · " +
+      v.skips.length +
+      " skipped. Open a preview for the original export size.</p><section>" +
+      v.outputs
+        .map(
+          (o) =>
+            '<figure><a href="' +
+            M.escape(o.file) +
+            '"><img alt="' +
+            M.escape(o.alt || o.output) +
+            '" src="' +
+            M.escape(o.file) +
+            '"></a><figcaption>' +
+            M.escape(o.source) +
+            " / " +
+            M.escape(o.output) +
+            "<br>" +
+            o.width +
+            " × " +
+            o.height +
+            (o.credit ? "<br>Credit: " + M.escape(o.credit) : "") +
+            "</figcaption></figure>",
+        )
+        .join("") +
+      "</section></html>"
+    );
+  }
+  async function delivery(onlyReviewed = false) {
+    if (busy || !S.photos.length) return;
+    if (S.photos.some((p) => p.noteDraft))
+      throw Error(
+        "Save or discard each pending note draft in Review desk before exporting.",
+      );
+    const batch = onlyReviewed
+      ? S.photos.filter((p) => CropReview.approved(p, S.kit))
+      : S.photos;
+    if (!batch.length) throw Error("No photos reviewed for this kit.");
+    busy = true;
+    cancelJob = false;
+    let b = popup("Prepare delivery");
+    let status = el("p", "Encoding local images…");
+    status.setAttribute("role", "status");
+    let progress = el("progress", undefined, "progress");
+    progress.max = batch.length * S.kit.targets.length;
+    progress.value = 0;
+    b.append(status, progress);
+    button(b, "Cancel export", () => {
+      cancelJob = true;
+    });
+    $("closeDialog").disabled = true;
+    const entries = [],
+      manifest = {
+        kind: "crophandoff-delivery",
+        version: 1,
+        kit: copy(S.kit),
+        reviewedOnly: onlyReviewed,
+        outputs: [],
+        skips: [],
+      };
+    let bytes = 0;
+    try {
+      for (const [i, p] of batch.entries())
+        for (const [j, t] of S.kit.targets.entries()) {
+          if (cancelJob) throw Error("Export cancelled. No ZIP was created.");
+          let pt = effective(p, t),
+            g = M.geometry(p.im.naturalWidth, p.im.naturalHeight, t, pt);
+          status.textContent = p.name + " → " + t.name;
+          if (g.blocked) {
+            manifest.skips.push({
+              source: p.name,
+              output: t.name,
+              reason: "Would require upscaling",
+            });
+          } else {
+            let c = R.canvas(t.w, t.h);
+            R.paint(c, p.im, t, pt);
+            let blob = await R.toBlob(c, M.formats[t.format], t.quality / 100);
+            c.width = c.height = 1;
+            let file = M.outputPath(i, p.name, j, t);
+            bytes += blob.size;
+            if (bytes > T.output)
+              throw Error(
+                "Delivery exceeds 64 MiB; use fewer photos or smaller outputs.",
+              );
+            entries.push([file, blob]);
+            manifest.outputs.push({
+              source: p.name,
+              output: t.name,
+              file,
+              alt: p.alt || "",
+              credit: p.credit || "",
+              reviewed: CropReview.approved(p, S.kit),
+              bytes: blob.size,
+              width: t.w,
+              height: t.h,
+              mime: blob.type,
+              focal: pt,
+              sourceCrop: [g.sx, g.sy, g.sw, g.sh],
+              fit: t.fit,
+            });
+          }
+          progress.value++;
+          await new Promise((ok) => setTimeout(ok, 0));
+        }
+      if (cancelJob) throw Error("Export cancelled. No ZIP was created.");
+      if (!entries.length)
+        throw Error(
+          "All outputs were skipped by the no-upscale rule. Use smaller outputs or allow upscaling.",
+        );
+      entries.push(
+        ["manifest.json", new Blob([JSON.stringify(manifest, null, 2)])],
+        ["proof.html", new Blob([proofHtml(manifest)])],
+      );
+      let zip = await Z.pack(entries);
+      if (cancelJob) throw Error("Export cancelled. No ZIP was created.");
+      download(zip, "crophandoff-" + M.filename(S.kit.name) + ".zip");
+      $("dialog").close();
+      say(
+        manifest.outputs.length +
+          " images delivered · " +
+          manifest.skips.length +
+          " skipped.",
+      );
+    } catch (e) {
+      b = popup("Delivery not created");
+      b.append(el("p", e.message));
+    } finally {
+      busy = false;
+      $("closeDialog").disabled = false;
+      draw();
+    }
+  }
+  $("deskMenu").onclick = menu;
+  $("closeDialog").onclick = () => $("dialog").close();
+  $("dialog").oncancel = (e) => {
+    if (busy) {
+      e.preventDefault();
+      cancelJob = true;
+    }
+  };
+  $("add").onclick = () => $("files").click();
+  $("placementSelect").onchange = () =>
+    setTarget($("placementSelect").value, false);
+  $("prevPhoto").onclick = () => stepPhoto(-1);
+  $("nextPhoto").onclick = () => stepPhoto(1);
+  $("sourceView").onclick = () => {
+    canvasMode = "source";
+    updateStage();
+  };
+  $("outputView").onclick = () => {
+    canvasMode = "frame";
+    updateStage();
+  };
+  $("files").onchange = safe((e) => addFiles(Array.from(e.target.files)));
+  $("editKit").onclick = () => editKit();
+  $("switchKit").onclick = chooser;
+  $("export").onclick = safe(() => delivery(false));
+  $("reviewDesk").onclick = reviewDesk;
+  $("scope").onchange = () => {
+    S.scope = $("scope").value;
+    updateStage();
+  };
+  for (let k of ["fx", "fy"]) {
+    $(k).oninput = () =>
+      setPoint([Number($("fx").value) / 100, Number($("fy").value) / 100]);
+  }
+  $("imBox").onclick = (e) => {
+    let r = $("imBox").getBoundingClientRect();
+    setPoint([
+      Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)),
+      Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)),
+    ]);
+  };
+  $("reset").onclick = () => {
+    if (!photo()) return;
+    if (S.scope === "one") {
+      delete photo().overrides[target().id];
+      draw();
+      dirty();
+    } else setPoint([0.5, 0.5]);
+  };
+  $("remove").onclick = () => {
+    let p = photo();
+    if (!p || !confirm("Remove " + p.name + " from this desk?")) return;
+    S.photos = S.photos.filter((x) => x !== p);
+    release(p);
+    S.photoId = S.photos[0]?.id;
+    dirty();
+    draw();
+  };
+  for (const evt of ["dragover", "drop"])
+    document.addEventListener(evt, (e) => {
+      if (![...e.dataTransfer.types].includes("Files")) return;
+      e.preventDefault();
+      if (editable() && evt === "drop" && !$("dialog").open)
+        addFiles(Array.from(e.dataTransfer.files)).catch(fail);
+    });
+  $("restoreInput").onchange = safe(async (e) => {
+    let f = e.target.files[0];
+    if (!editable() || !f) return;
+    if (f.size > 69 * 1024 * 1024) throw Error("Backup file too large.");
+    let v;
+    try {
+      v = JSON.parse(await f.text());
+    } catch {
+      throw Error("Invalid JSON file.");
+    }
+    if (v?.kind === "crophandoff-kit" && v.version === 1) {
+      let k = M.kit(v.kit);
+      if (!confirm("Apply the imported output kit to this desk?")) return;
+      useKit(k);
+      return;
+    }
+    if (
+      !confirm(
+        "Replace this entire desk with the backup? Existing photos and saved kits on this desk will be replaced.",
+      )
+    )
+      return;
+    await restore(v, true);
+    dirty();
+    $("dialog").close();
+    say("Desk restored.");
+  });
+  async function boot() {
+    if (bootInFlight || (mode !== "loading" && mode !== "read-error")) return;
+    bootInFlight = true;
+    storageState("loading", "Opening desk…");
+    try {
+      const loaded = await CropDB.load();
+      // Only a completed transaction with no key means first launch.
+      diskVersion = loaded.version;
+      if (loaded.version.present) {
+        await restore(loaded.data);
+        storageState("ready", "Restored from this device");
+      } else {
+        await demoDesk();
+        storageState("ready", "Saving on this device…");
+        dirty();
+        await flush();
+      }
+    } catch (e) {
+      // Do not initialize, write, or clear the store on any read/restore failure.
+      diskVersion = null;
+      draw();
+      storageState(
+        "read-error",
+        "Could not open saved local desk (" +
+          (e?.name || "storage error") +
+          ")",
+      );
+    } finally {
+      bootInFlight = false;
+    }
+  }
+  boot();
+})();
+</script></body>
+<!--
+MIT License
+
+Copyright (c) 2026 CropHandoff contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+</html>

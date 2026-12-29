@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CropHandoff — Production workspace</title>
+<link rel="stylesheet" href="src/style.css">
+<script src="src/model.js" defer></script>
+<script src="src/zip.js" defer></script>
+<script src="src/storage.js" defer></script>
+<script src="src/render.js" defer></script>
+<script src="src/headers.js" defer></script>
+<script src="src/review.js" defer></script>
+<script src="src/app.js" defer></script>
+</head>
+<body>
+<section id="storageNotice" class="storage-notice" aria-label="Local storage status" hidden>
+  <p id="storageMessage" role="alert"></p>
+  <div id="storageActions"></div>
+</section>
+<a class="skip" href="#editor">Skip to editor</a>
+<div id="desk" inert>
+<header class="appbar">
+  <h1 class="brand"><svg aria-hidden="true" focusable="false" width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M4 2v17h20M2 7h17v17M4 19l15-12M12 19l7-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"/></svg>CropHandoff</h1>
+  <div class="app-caption"><span id="counts"></span><small id="saved" role="status">Opening desk…</small></div>
+  <div class="app-actions">
+    <button id="deskMenu">Workspace</button>
+    <button id="reviewDesk">Review desk</button>
+    <button id="export" class="primary">Export ZIP</button>
+  </div>
+</header>
+<section class="source-pane" aria-labelledby="sourceHeading">
+  <div class="source-label">
+    <h2 id="sourceHeading">Sources</h2>
+    <button id="add" class="add"><b aria-hidden="true">＋</b> Add photos<span>JPG, PNG, WebP · or drop here</span></button>
+    <input hidden type="file" multiple id="files" accept="image/jpeg,image/png,image/webp">
+  </div>
+  <div class="source-collection">
+    <div class="filmbar"><span id="sourceActivity" role="status">Photo tray</span><div class="filmnav"><button id="prevPhoto" aria-label="Previous photo">‹</button><span id="sourcePosition" aria-live="polite" aria-atomic="true"></span><button id="nextPhoto" aria-label="Next photo">›</button></div></div>
+    <div id="sources" class="sources"></div>
+  </div>
+</section>
+<main>
+  <section id="editor" tabindex="-1" aria-labelledby="photoTitle">
+    <div class="editor-toolbar">
+      <div class="editor-info"><h2 id="photoTitle">Opening desk…</h2><span id="photoInfo"></span></div>
+      <div class="view-tools" role="group" aria-label="Image display">
+        <button id="sourceView" aria-pressed="true" aria-controls="stage">Source + crop</button>
+        <button id="outputView" aria-pressed="false" aria-controls="stage">Framed output</button>
+      </div>
+      <button id="remove" class="quiet">Remove photo</button>
+    </div>
+    <figure class="workarea">
+      <div class="stage" id="stage">
+        <div id="imBox" hidden>
+          <img id="stageImage" alt="Selected source photograph">
+          <div class="mask" aria-hidden="true"><div id="cropRect"></div></div>
+          <b id="pin" aria-hidden="true"></b>
+        </div>
+        <div id="frameBox" hidden><canvas id="frameCanvas" role="img" aria-label="Selected output preview"></canvas></div>
+        <div id="empty"><svg width="42" height="42" viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect x="5" y="8" width="32" height="26" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 28l11-10 7 7 4-4 5 5" stroke="currentColor" stroke-width="1.5"/><circle cx="28" cy="15" r="3" stroke="currentColor" stroke-width="1.5"/></svg><p>Add photos to start a delivery.</p><small>Drop a still image anywhere in the workspace.</small></div>
+      </div>
+      <figcaption><span id="canvasHelp">Click the subject to position the crop; X/Y controls are available in the inspector.</span><strong id="frameStatus"></strong></figcaption>
+    </figure>
+  </section>
+    <div class="inspector-section controls">
+      <h3 id="activeTarget">Focal point</h3><p id="targetSpec" class="muted"></p>
+      <div class="mobile-placement"><label for="placementSelect">Output placement</label><select id="placementSelect"></select></div>
+      <label class="scope-label" for="scope">Apply focal position to</label>
+      <select id="scope"><option value="all">All outputs for this photo</option><option value="one">Selected output only</option></select>
+      <div class="sliders"><label for="fx">X <input type="range" id="fx" aria-label="Horizontal focal position" min="0" max="100" step="1"><output id="ox" for="fx"></output></label><label for="fy">Y <input type="range" id="fy" aria-label="Vertical focal position" min="0" max="100" step="1"><output id="oy" for="fy"></output></label></div>
+      <small id="hint"></small><button id="reset" class="quiet">Reset focal point</button>
+    </div>
+  <aside class="inspector" aria-labelledby="kitSummary">
+    <header class="inspector-head"><div><p>Production kit</p><h2 id="kitSummary"></h2></div><button id="editKit" class="quiet">Edit kit</button></header>
+    <button id="switchKit" class="text-action">Choose a different kit <span aria-hidden="true">›</span></button>
+    <div class="inspector-section"><h3>Output proofs</h3><p class="muted">Select a placement to inspect its crop.</p><div id="proofs"></div></div>
+
+  </aside>
+</main>
+<footer><span>CropHandoff 1.1.1 · Originals never modified</span><span>Local processing · No uploads</span></footer>
+</div>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <header><h2 id="dialogTitle"></h2><button id="closeDialog" type="button" aria-label="Close dialog">×</button></header>
+  <div id="body"></div>
+</dialog>
+<input type="file" accept=".json,application/json" id="restoreInput" hidden>
+<p id="status" role="status" aria-live="polite"></p>
+</body>
+</html>
